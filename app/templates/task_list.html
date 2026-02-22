@@ -5,6 +5,8 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 id="page-title">Task List</h2>
     <div>
+        <button class="btn btn-danger btn-sm me-2 d-none" id="btn-batch-delete"
+                onclick="batchDelete()">Batch Delete (<span id="batch-count">0</span>)</button>
         <a href="/tasks?search={{ search }}&status={{ status_filter }}&page={{ page }}"
            class="btn btn-outline-secondary btn-sm me-2" id="btn-refresh">Refresh</a>
         <a href="/tasks/create" class="btn btn-success" id="btn-create-task">Create Task</a>
@@ -38,8 +40,11 @@
     <table class="table table-hover table-bordered" id="task-table">
         <thead class="table-light">
             <tr>
+                <th width="3%">
+                    <input type="checkbox" id="select-all" onclick="toggleSelectAll(this)">
+                </th>
                 <th width="5%">#</th>
-                <th width="30%">Name</th>
+                <th width="27%">Name</th>
                 <th width="15%">Status</th>
                 <th width="15%">Priority</th>
                 <th width="15%">Due Date</th>
@@ -49,6 +54,10 @@
         <tbody id="task-table-body">
             {% for task in tasks %}
             <tr class="task-row" data-task-id="{{ task.id }}">
+                <td>
+                    <input type="checkbox" class="task-checkbox" id="checkbox-{{ task.id }}"
+                           value="{{ task.id }}" onclick="updateBatchCount()">
+                </td>
                 <td>{{ task.id }}</td>
                 <td>
                     <a href="/tasks/{{ task.id }}" class="task-link" id="task-link-{{ task.id }}">
@@ -79,11 +88,31 @@
             {% endfor %}
             {% if not tasks %}
             <tr>
-                <td colspan="6" class="text-center text-muted" id="no-tasks-message">No tasks found.</td>
+                <td colspan="7" class="text-center text-muted" id="no-tasks-message">No tasks found.</td>
             </tr>
             {% endif %}
         </tbody>
     </table>
+</div>
+
+<!-- Batch Delete Confirmation Modal -->
+<div class="modal fade" id="batchDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="batch-delete-modal-title">Confirm Batch Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="batch-delete-count">0</strong> selected task(s)?</p>
+                <p class="text-danger">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="btn-batch-cancel">Cancel</button>
+                <button type="button" class="btn btn-danger" id="btn-batch-confirm" onclick="confirmBatchDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Pagination -->
@@ -104,4 +133,52 @@
     </ul>
 </nav>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleSelectAll(checkbox) {
+    document.querySelectorAll('.task-checkbox').forEach(function(cb) {
+        cb.checked = checkbox.checked;
+    });
+    updateBatchCount();
+}
+
+function updateBatchCount() {
+    var checked = document.querySelectorAll('.task-checkbox:checked');
+    var count = checked.length;
+    document.getElementById('batch-count').textContent = count;
+    var btn = document.getElementById('btn-batch-delete');
+    if (count > 0) {
+        btn.classList.remove('d-none');
+    } else {
+        btn.classList.add('d-none');
+    }
+}
+
+function batchDelete() {
+    var checked = document.querySelectorAll('.task-checkbox:checked');
+    document.getElementById('batch-delete-count').textContent = checked.length;
+    var modal = new bootstrap.Modal(document.getElementById('batchDeleteModal'));
+    modal.show();
+}
+
+function confirmBatchDelete() {
+    var checked = document.querySelectorAll('.task-checkbox:checked');
+    var taskIds = Array.from(checked).map(function(cb) { return parseInt(cb.value); });
+
+    fetch('/api/tasks/batch-delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task_ids: taskIds })
+    })
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+        window.location.reload();
+    })
+    .catch(function(error) {
+        alert('Error: ' + error.message);
+    });
+}
+</script>
 {% endblock %}

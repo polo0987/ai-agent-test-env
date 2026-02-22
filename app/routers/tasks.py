@@ -1,6 +1,6 @@
 import math
 from datetime import datetime
-from fastapi import APIRouter, Request, Depends, Form, Query
+from fastapi import APIRouter, Request, Depends, Form, Query, Body
 from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -144,6 +144,37 @@ def api_delete_task(task_id: int, db: Session = Depends(get_db)):
     db.delete(task)
     db.commit()
     return {"message": "Task deleted successfully"}
+
+
+@router.post("/api/tasks/batch-delete")
+def api_batch_delete_tasks(
+    task_ids: list[int] = Body(..., embed=True),
+    db: Session = Depends(get_db)
+):
+    if not task_ids:
+        return JSONResponse(
+            status_code=400,
+            content={"detail": "Task IDs list cannot be empty"}
+        )
+
+    deleted_count = 0
+    not_found_ids = []
+    for task_id in task_ids:
+        task = db.query(Task).filter(Task.id == task_id).first()
+        if task:
+            db.delete(task)
+            deleted_count += 1
+        else:
+            not_found_ids.append(task_id)
+
+    db.commit()
+    result = {
+        "message": f"Successfully deleted {deleted_count} task(s)",
+        "deleted_count": deleted_count,
+    }
+    if not_found_ids:
+        result["not_found_ids"] = not_found_ids
+    return result
 
 
 # ========== Page Endpoints ==========
