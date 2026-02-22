@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Create Task - Task Manager{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/tasks">Task List</a></li>
+        <li class="breadcrumb-item active">Create Task</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h4 id="page-title">Create New Task</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="/tasks/create" id="task-create-form">
+                    <div class="mb-3">
+                        <label for="task-name" class="form-label">Task Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control {% if errors.get('name') %}is-invalid{% endif %}"
+                               id="task-name" name="name" maxlength="200"
+                               placeholder="Enter task name"
+                               value="{{ form_data.name if form_data else '' }}">
+                        {% if errors.get('name') %}
+                        <div class="invalid-feedback" id="name-error">{{ errors.name }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="task-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="task-description" name="description"
+                                  rows="4" placeholder="Enter task description">{{ form_data.description if form_data else '' }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="task-priority" class="form-label">Priority</label>
+                            <select class="form-select" id="task-priority" name="priority">
+                                {% for p in priorities %}
+                                <option value="{{ p }}"
+                                    {% if form_data and form_data.priority == p %}selected
+                                    {% elif not form_data and p == 'medium' %}selected{% endif %}>
+                                    {{ p|capitalize }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="task-due-date" class="form-label">Due Date</label>
+                            <input type="date" class="form-control" id="task-due-date" name="due_date"
+                                   value="{{ form_data.due_date if form_data else '' }}">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" id="btn-submit">Create Task</button>
+                        <a href="/tasks" class="btn btn-secondary" id="btn-cancel">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

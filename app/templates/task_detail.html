@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Task Detail - Task Manager{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/tasks">Task List</a></li>
+        <li class="breadcrumb-item active" id="breadcrumb-task-name">{{ task.name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 id="page-title">Task Detail</h4>
+                <div>
+                    <a href="/tasks/{{ task.id }}/edit" class="btn btn-warning btn-sm" id="btn-edit">Edit</a>
+                    <button type="button" class="btn btn-danger btn-sm" id="btn-delete"
+                            data-bs-toggle="modal" data-bs-target="#deleteModal">Delete</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="30%">ID</th>
+                        <td id="detail-id">{{ task.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Name</th>
+                        <td id="detail-name">{{ task.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Description</th>
+                        <td id="detail-description">{{ task.description or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status</th>
+                        <td>
+                            <span class="badge
+                                {% if task.status == 'todo' %}bg-secondary
+                                {% elif task.status == 'in_progress' %}bg-primary
+                                {% elif task.status == 'done' %}bg-success{% endif %}"
+                                id="detail-status">
+                                {{ task.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Priority</th>
+                        <td>
+                            <span class="badge
+                                {% if task.priority == 'high' %}bg-danger
+                                {% elif task.priority == 'medium' %}bg-warning text-dark
+                                {% elif task.priority == 'low' %}bg-info{% endif %}"
+                                id="detail-priority">
+                                {{ task.priority }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Due Date</th>
+                        <td id="detail-due-date">{{ task.due_date or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Created At</th>
+                        <td id="detail-created-at">{{ task.created_at.strftime('%Y-%m-%d %H:%M:%S') if task.created_at else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Updated At</th>
+                        <td id="detail-updated-at">{{ task.updated_at.strftime('%Y-%m-%d %H:%M:%S') if task.updated_at else '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        {% if delete_error %}
+        <div class="alert alert-danger mt-3" id="delete-error">{{ delete_error }}</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="delete-modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="/tasks/{{ task.id }}/delete" id="delete-form">
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this task?</p>
+                    <p>Please type <strong id="delete-confirm-hint">{{ task.name }}</strong> to confirm:</p>
+                    <input type="text" class="form-control" id="confirm-name" name="confirm_name"
+                           placeholder="Type task name to confirm">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="btn-delete-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-danger" id="btn-delete-confirm">Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

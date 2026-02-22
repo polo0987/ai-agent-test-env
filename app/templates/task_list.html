@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Task List - Task Manager{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 id="page-title">Task List</h2>
+    <div>
+        <a href="/tasks?search={{ search }}&status={{ status_filter }}&page={{ page }}"
+           class="btn btn-outline-secondary btn-sm me-2" id="btn-refresh">Refresh</a>
+        <a href="/tasks/create" class="btn btn-success" id="btn-create-task">Create Task</a>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<form method="get" action="/tasks" class="row g-2 mb-3" id="search-form">
+    <div class="col-md-5">
+        <input type="text" class="form-control" id="search-input" name="search"
+               placeholder="Search tasks by name or description..." value="{{ search }}">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" id="status-filter" name="status">
+            <option value="">All Statuses</option>
+            {% for s in statuses %}
+            <option value="{{ s }}" {% if s == status_filter %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100" id="btn-search">Search</button>
+    </div>
+</form>
+
+<!-- Task Count -->
+<p class="text-muted" id="task-count">Total: {{ total }} task(s)</p>
+
+<!-- Task Table -->
+<div class="table-responsive">
+    <table class="table table-hover table-bordered" id="task-table">
+        <thead class="table-light">
+            <tr>
+                <th width="5%">#</th>
+                <th width="30%">Name</th>
+                <th width="15%">Status</th>
+                <th width="15%">Priority</th>
+                <th width="15%">Due Date</th>
+                <th width="20%">Created At</th>
+            </tr>
+        </thead>
+        <tbody id="task-table-body">
+            {% for task in tasks %}
+            <tr class="task-row" data-task-id="{{ task.id }}">
+                <td>{{ task.id }}</td>
+                <td>
+                    <a href="/tasks/{{ task.id }}" class="task-link" id="task-link-{{ task.id }}">
+                        {{ task.name }}
+                    </a>
+                </td>
+                <td>
+                    <span class="badge
+                        {% if task.status == 'todo' %}bg-secondary
+                        {% elif task.status == 'in_progress' %}bg-primary
+                        {% elif task.status == 'done' %}bg-success{% endif %}"
+                        id="task-status-{{ task.id }}">
+                        {{ task.status }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge
+                        {% if task.priority == 'high' %}bg-danger
+                        {% elif task.priority == 'medium' %}bg-warning text-dark
+                        {% elif task.priority == 'low' %}bg-info{% endif %}"
+                        id="task-priority-{{ task.id }}">
+                        {{ task.priority }}
+                    </span>
+                </td>
+                <td id="task-due-{{ task.id }}">{{ task.due_date or '-' }}</td>
+                <td id="task-created-{{ task.id }}">{{ task.created_at.strftime('%Y-%m-%d %H:%M') if task.created_at else '-' }}</td>
+            </tr>
+            {% endfor %}
+            {% if not tasks %}
+            <tr>
+                <td colspan="6" class="text-center text-muted" id="no-tasks-message">No tasks found.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if total_pages > 1 %}
+<nav id="pagination">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+            <a class="page-link" href="/tasks?search={{ search }}&status={{ status_filter }}&page={{ page - 1 }}" id="page-prev">Previous</a>
+        </li>
+        {% for p in range(1, total_pages + 1) %}
+        <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="/tasks?search={{ search }}&status={{ status_filter }}&page={{ p }}" id="page-{{ p }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+        <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+            <a class="page-link" href="/tasks?search={{ search }}&status={{ status_filter }}&page={{ page + 1 }}" id="page-next">Next</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

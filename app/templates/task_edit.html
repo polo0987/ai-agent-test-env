@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Edit Task - Task Manager{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/tasks">Task List</a></li>
+        <li class="breadcrumb-item"><a href="/tasks/{{ task.id }}">{{ task.name }}</a></li>
+        <li class="breadcrumb-item active">Edit</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h4 id="page-title">Edit Task</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="/tasks/{{ task.id }}/edit" id="task-edit-form">
+                    <div class="mb-3">
+                        <label for="task-name" class="form-label">Task Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control {% if errors.get('name') %}is-invalid{% endif %}"
+                               id="task-name" name="name" maxlength="200"
+                               value="{{ task.name }}">
+                        {% if errors.get('name') %}
+                        <div class="invalid-feedback" id="name-error">{{ errors.name }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="task-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="task-description" name="description"
+                                  rows="4">{{ task.description }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="task-status" class="form-label">Status</label>
+                            <select class="form-select" id="task-status" name="status">
+                                {% for s in statuses %}
+                                <option value="{{ s }}" {% if s == task.status %}selected{% endif %}>
+                                    {{ s }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="task-priority" class="form-label">Priority</label>
+                            <select class="form-select" id="task-priority" name="priority">
+                                {% for p in priorities %}
+                                <option value="{{ p }}" {% if p == task.priority %}selected{% endif %}>
+                                    {{ p|capitalize }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="task-due-date" class="form-label">Due Date</label>
+                            <input type="date" class="form-control" id="task-due-date" name="due_date"
+                                   value="{{ task.due_date or '' }}">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" id="btn-submit">Update Task</button>
+                        <a href="/tasks/{{ task.id }}" class="btn btn-secondary" id="btn-cancel">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
